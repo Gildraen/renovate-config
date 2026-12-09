@@ -28,6 +28,21 @@
     {
       "matchDepTypes": ["github-taskfile"],
       "pinDigests": true
+    },
+    {
+      "description": "Automerge non-breaking minor updates after required CI checks.",
+      "matchRepositories": [
+        "Gildraen/renovate-config",
+        "Gildraen/dx-agents",
+        "Gildraen/dx-tools",
+        "Gildraen/ci-workflows",
+        "Gildraen/dx-dev-feature",
+        "Gildraen/dx"
+      ],
+      "matchUpdateTypes": ["minor"],
+      "matchIsBreaking": false,
+      "automerge": true,
+      "automergeType": "pr"
     }
   ],
   "customManagers": [
