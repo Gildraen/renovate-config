@@ -30,15 +30,8 @@
       "pinDigests": true
     },
     {
-      "description": "Automerge all Renovate dependency updates after required CI checks.",
-      "matchRepositories": [
-        "Gildraen/renovate-config",
-        "Gildraen/dx-agents",
-        "Gildraen/dx-tools",
-        "Gildraen/ci-workflows",
-        "Gildraen/dx-dev-feature",
-        "Gildraen/dx"
-      ],
+      "description": "Automerge patch and minor dependency updates after required CI checks.",
+      "matchUpdateTypes": ["patch", "minor"],
       "automerge": true,
       "automergeType": "pr"
     }

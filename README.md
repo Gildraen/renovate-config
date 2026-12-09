@@ -76,11 +76,9 @@ Consumer configuration:
 The shared preset is in [default.json](default.json). Repository-specific
 rules remain in each consumer's Renovate configuration.
 
-In `renovate-config`, `dx-agents`, `dx-tools`, `ci-workflows`,
-`dx-dev-feature`, and `dx`, Renovate automerges all dependency updates as pull
-requests as soon as the required GitHub status checks pass. This includes major
-and potentially breaking updates; there is no merge schedule. Other consumers
-are not covered by this rule.
+For all repositories consuming this preset, Renovate automerges patch and minor
+dependency updates as pull requests as soon as the required GitHub status checks
+pass. There is no merge schedule. Major updates remain manual.
 
 ## Preset versions
 
