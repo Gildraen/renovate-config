@@ -76,6 +76,10 @@ Consumer configuration:
 The shared preset is in [default.json](default.json). Repository-specific
 rules remain in each consumer's Renovate configuration.
 
+For all repositories consuming this preset, Renovate automerges patch and minor
+dependency updates as pull requests as soon as the required GitHub status checks
+pass. There is no merge schedule. Major updates remain manual.
+
 ## Preset versions
 
 Consumers pin the shared preset to a published Git tag in `renovate.json`. A

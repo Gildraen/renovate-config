@@ -28,6 +28,12 @@
     {
       "matchDepTypes": ["github-taskfile"],
       "pinDigests": true
+    },
+    {
+      "description": "Automerge patch and minor dependency updates after required CI checks.",
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "automergeType": "pr"
     }
   ],
   "customManagers": [

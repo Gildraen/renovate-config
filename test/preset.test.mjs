@@ -60,6 +60,17 @@ test('stable component rules cover both gitlinks and installer pairs', () => {
         candidate.matchDepTypes?.includes('github-taskfile'))?.pinDigests, true);
 });
 
+test('patch and minor updates automerge for all preset consumers', () => {
+    const rule = preset.packageRules.find((candidate) =>
+        candidate.description?.includes('Automerge patch and minor dependency updates'));
+    assert.ok(rule);
+    assert.deepEqual(rule.matchUpdateTypes, ['patch', 'minor']);
+    assert.equal(Object.hasOwn(rule, 'matchRepositories'), false);
+    assert.equal(Object.hasOwn(rule, 'matchIsBreaking'), false);
+    assert.equal(rule.automerge, true);
+    assert.equal(rule.automergeType, 'pr');
+});
+
 test('release config uses stable versions and unprefixed tags', () => {
     assert.equal(releaseConfig['include-v-in-tag'], false);
     assert.equal(releaseConfig['include-component-in-tag'], false);
