@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Gildraen/renovate-config/compare/1.1.0...1.2.0) (2026-12-09)
+
+
+### Features
+
+* automerge patch and minor updates globally ([#40](https://github.com/Gildraen/renovate-config/issues/40)) ([62c94d4](https://github.com/Gildraen/renovate-config/commit/62c94d4b3e68e7f034ce88b8b3648a1a1229364b))
+
 ## [1.1.0](https://github.com/Gildraen/renovate-config/compare/1.0.0...1.1.0) (2026-11-27)
 
 
