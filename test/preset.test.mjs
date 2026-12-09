@@ -60,9 +60,9 @@ test('stable component rules cover both gitlinks and installer pairs', () => {
         candidate.matchDepTypes?.includes('github-taskfile'))?.pinDigests, true);
 });
 
-test('only non-breaking minor updates automerge in protected repositories', () => {
+test('only non-breaking patch and minor updates automerge in protected repositories', () => {
     const rule = preset.packageRules.find((candidate) =>
-        candidate.description?.includes('Automerge non-breaking minor updates'));
+        candidate.description?.includes('Automerge non-breaking patch and minor updates'));
     assert.ok(rule);
     assert.deepEqual(rule.matchRepositories, [
         'Gildraen/renovate-config',
@@ -72,7 +72,7 @@ test('only non-breaking minor updates automerge in protected repositories', () =
         'Gildraen/dx-dev-feature',
         'Gildraen/dx',
     ]);
-    assert.deepEqual(rule.matchUpdateTypes, ['minor']);
+    assert.deepEqual(rule.matchUpdateTypes, ['patch', 'minor']);
     assert.equal(rule.matchIsBreaking, false);
     assert.equal(rule.automerge, true);
     assert.equal(rule.automergeType, 'pr');

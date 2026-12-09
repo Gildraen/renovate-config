@@ -30,7 +30,7 @@
       "pinDigests": true
     },
     {
-      "description": "Automerge non-breaking minor updates after required CI checks.",
+      "description": "Automerge non-breaking patch and minor updates after required CI checks.",
       "matchRepositories": [
         "Gildraen/renovate-config",
         "Gildraen/dx-agents",
@@ -39,7 +39,7 @@
         "Gildraen/dx-dev-feature",
         "Gildraen/dx"
       ],
-      "matchUpdateTypes": ["minor"],
+      "matchUpdateTypes": ["patch", "minor"],
       "matchIsBreaking": false,
       "automerge": true,
       "automergeType": "pr"
