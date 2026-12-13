@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1](https://github.com/Gildraen/renovate-config/compare/1.2.0...1.2.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* migrate to published developer setup feature ([#44](https://github.com/Gildraen/renovate-config/issues/44)) ([4fd04b9](https://github.com/Gildraen/renovate-config/commit/4fd04b93cb807e162695544eecbeb7be0fa2d39b))
+* preserve renovate annotations during updates ([#46](https://github.com/Gildraen/renovate-config/issues/46)) ([5cca34f](https://github.com/Gildraen/renovate-config/commit/5cca34fa3d35c5d23d49d36f9786e5d549d5a1a1))
+
 ## [1.2.0](https://github.com/Gildraen/renovate-config/compare/1.1.0...1.2.0) (2026-12-09)
 
 
