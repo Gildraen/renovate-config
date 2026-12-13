@@ -37,12 +37,17 @@ Fixed component pairs in installer scripts use this annotation format:
 # renovate: datasource=github-tags depName=.devcontainer/components/agents packageName=<owner>/<repository>
 agents_version="<major>.<minor>.<patch>"
 agents_commit="<matching-commit-sha>"
+
+# renovate: datasource=github-tags depName=.devcontainer/components/tools packageName=<owner>/<repository>
+tools_version="<major>.<minor>.<patch>"
+tools_commit="<matching-commit-sha>"
 ```
 
 `depName` matches the component's gitlink path; `packageName` identifies the
 GitHub repository used to look up tags. Renovate updates the tag and commit SHA
 as a pair. It accepts stable SemVer tags both with and without a `v` prefix;
-new DX component releases use no prefix.
+new DX component releases use no prefix. Keep the variable prefix aligned with
+its annotation (`agents` or `tools`); mismatched pairs are not updated.
 
 For the matching gitlink update, use the same path and stable tag in
 `.gitmodules`:
