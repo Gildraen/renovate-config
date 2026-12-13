@@ -50,13 +50,13 @@
       "description": "Bump annotated GitHub component tag/SHA pairs in install scripts.",
       "managerFilePatterns": ["/(^|/)install\\.sh$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>github-tags) depName=(?<depName>[^ ]+) packageName=(?<packageName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\\n(?<versionPrefix>[A-Za-z0-9_]+_version=\")(?<currentValue>v?(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*))(?<versionJoin>\"\\n[A-Za-z0-9_]+_commit=\")(?<currentDigest>[0-9a-f]{40})(?<pairSuffix>\")"
+        "(?<annotation># renovate: datasource=(?<datasource>github-tags) depName=(?<depName>[^ ]+) packageName=(?<packageName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+))\\n(?<versionPrefix>[A-Za-z0-9_]+_version=\")(?<currentValue>v?(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*))(?<versionJoin>\"\\n[A-Za-z0-9_]+_commit=\")(?<currentDigest>[0-9a-f]{40})(?<pairSuffix>\")"
       ],
       "depTypeTemplate": "dx-component",
       "datasourceTemplate": "{{{datasource}}}",
       "packageNameTemplate": "{{{packageName}}}",
       "versioningTemplate": "semver",
-      "autoReplaceStringTemplate": "{{{versionPrefix}}}{{{newValue}}}{{{versionJoin}}}{{{newDigest}}}{{{pairSuffix}}}"
+      "autoReplaceStringTemplate": "{{{annotation}}}\n{{{versionPrefix}}}{{{newValue}}}{{{versionJoin}}}{{{newDigest}}}{{{pairSuffix}}}"
     },
     {
       "customType": "regex",
