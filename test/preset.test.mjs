@@ -96,6 +96,7 @@ test('release workflow waits for validation on main and scopes write access', ()
 function componentRefs(content) {
     return [...content.matchAll(new RegExp(componentManager.matchStrings[0], 'g'))]
         .map(({ groups }) => ({
+            annotation: groups.annotation,
             datasource: groups.datasource,
             depName: groups.depName,
             packageName: groups.packageName,
@@ -127,19 +128,28 @@ test('generic annotations extract and replace tag/SHA pairs for arbitrary GitHub
     ]);
     const template = componentManager.autoReplaceStringTemplate;
     const updatedFromPrefixed = template
+        .replace('{{{annotation}}}', refs[0].annotation)
         .replace('{{{versionPrefix}}}', refs[0].versionPrefix)
         .replace('{{{newValue}}}', '1.2.4')
         .replace('{{{versionJoin}}}', refs[0].versionJoin)
         .replace('{{{newDigest}}}', 'c'.repeat(40))
         .replace('{{{pairSuffix}}}', refs[0].pairSuffix);
-    assert.equal(updatedFromPrefixed, `agents_version="1.2.4"\nagents_commit="${'c'.repeat(40)}"`);
+    assert.equal(updatedFromPrefixed, `${refs[0].annotation}\nagents_version="1.2.4"\nagents_commit="${'c'.repeat(40)}"`);
+    const updatedInstaller = installer.replace(new RegExp(componentManager.matchStrings[0]), updatedFromPrefixed);
+    assert.deepEqual(componentRefs(updatedInstaller).map(({ depName, currentValue, currentDigest }) => ({
+        depName, currentValue, currentDigest,
+    })), [
+        { depName: '.devcontainer/components/agents', currentValue: '1.2.4', currentDigest: 'c'.repeat(40) },
+        { depName: '.devcontainer/components/tools', currentValue: '2.3.4', currentDigest: toolsCommit },
+    ]);
     const updatedWithoutPrefix = template
+        .replace('{{{annotation}}}', refs[1].annotation)
         .replace('{{{versionPrefix}}}', refs[1].versionPrefix)
         .replace('{{{newValue}}}', '2.3.5')
         .replace('{{{versionJoin}}}', refs[1].versionJoin)
         .replace('{{{newDigest}}}', 'd'.repeat(40))
         .replace('{{{pairSuffix}}}', refs[1].pairSuffix);
-    assert.equal(updatedWithoutPrefix, `tools_version="2.3.5"\ntools_commit="${'d'.repeat(40)}"`);
+    assert.equal(updatedWithoutPrefix, `${refs[1].annotation}\ntools_version="2.3.5"\ntools_commit="${'d'.repeat(40)}"`);
 });
 
 test('component annotations reject prereleases, branches and invalid SHAs', () => {
