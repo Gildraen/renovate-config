@@ -11,16 +11,9 @@ function managerFor(file) {
         manager.managerFilePatterns.some((pattern) => new RegExp(pattern.slice(1, -1)).test(file)));
 }
 
-function managersFor(file) {
-    return preset.customManagers.filter((manager) =>
-        manager.managerFilePatterns.some((pattern) => new RegExp(pattern.slice(1, -1)).test(file)));
-}
-
 const taskManager = managerFor('Taskfile.yaml');
 const mcpManager = managerFor('bin/dx-mcp');
-const componentManagers = preset.customManagers.filter((manager) => manager.depTypeTemplate === 'dx-component');
-const componentManager = componentManagers.find((manager) => manager.description.includes('agents component'));
-const toolsComponentManager = componentManagers.find((manager) => manager.description.includes('tools component'));
+const componentManager = preset.customManagers.find((manager) => manager.depTypeTemplate === 'dx-component');
 const actionlintManager = preset.customManagers.find((manager) =>
     manager.description.includes('actionlint CLI versions'));
 
@@ -33,7 +26,6 @@ test('managers select supported files', () => {
     }
     for (const file of ['install.sh', 'nested/install.sh', '.devcontainer/src/dx/install.sh']) {
         assert.equal(managerFor(file), componentManager);
-        assert.deepEqual(managersFor(file), componentManagers);
     }
     for (const file of ['installer.sh', 'install.sh.bak']) assert.equal(managerFor(file), undefined);
     assert.equal(taskManager.datasourceTemplate, 'github-tags');
@@ -102,21 +94,18 @@ test('release workflow waits for validation on main and scopes write access', ()
 });
 
 function componentRefs(content) {
-    return componentManagers.flatMap((manager) => {
-        const [annotationPattern, pairPattern] = manager.matchStrings;
-        return [...content.matchAll(new RegExp(annotationPattern, 'g'))]
-            .flatMap((annotationMatch) => [...annotationMatch[0].matchAll(new RegExp(pairPattern, 'g'))]
-                .map((pairMatch) => ({
-                    ...annotationMatch.groups,
-                    ...pairMatch.groups,
-                    replaceString: pairMatch[0],
-                })));
-    });
+    return componentManager.matchStrings.flatMap((pattern) =>
+        [...content.matchAll(new RegExp(pattern, 'g'))]
+            .map(({ groups, 0: replaceString }) => ({
+                ...groups,
+                annotation: `# renovate: datasource=${groups.datasource} depName=${groups.depName} packageName=${groups.packageName}`,
+                replaceString,
+            })));
 }
 
 test('generic annotations extract and replace tag/SHA pairs for arbitrary GitHub repositories', () => {
-    assert.equal(componentManagers.length, 2);
-    for (const manager of componentManagers) assert.equal(manager.matchStringsStrategy, 'recursive');
+    assert.equal(componentManager.matchStrings.length, 2);
+    assert.equal(componentManager.matchStringsStrategy, undefined);
     const agentsCommit = 'a'.repeat(40);
     const toolsCommit = 'b'.repeat(40);
     const installer = [
@@ -138,11 +127,16 @@ test('generic annotations extract and replace tag/SHA pairs for arbitrary GitHub
         { datasource: 'github-tags', depName: '.devcontainer/components/agents', packageName: 'ExampleOrg/agents', currentValue: 'v1.2.3', currentDigest: agentsCommit },
         { datasource: 'github-tags', depName: '.devcontainer/components/tools', packageName: 'AnotherOrg/tools', currentValue: '2.3.4', currentDigest: toolsCommit },
     ]);
-    const updatedFromPrefixed = componentManager.autoReplaceStringTemplate
-        .replace('{{{newValue}}}', '1.2.4')
-        .replace('{{{newDigest}}}', 'c'.repeat(40));
-    assert.equal(refs[0].replaceString, `agents_version="v1.2.3"\nagents_commit="${agentsCommit}"`);
-    assert.equal(updatedFromPrefixed, `agents_version="1.2.4"\nagents_commit="${'c'.repeat(40)}"`);
+    const renderUpdate = (ref, version, digest) => componentManager.autoReplaceStringTemplate
+        .replaceAll('{{{datasource}}}', ref.datasource)
+        .replaceAll('{{{depName}}}', ref.depName)
+        .replaceAll('{{{packageName}}}', ref.packageName)
+        .replaceAll('{{{lookup (split depName "/") 2}}}', ref.depName.split('/')[2])
+        .replaceAll('{{{newValue}}}', version)
+        .replaceAll('{{{newDigest}}}', digest);
+    const updatedFromPrefixed = renderUpdate(refs[0], '1.2.4', 'c'.repeat(40));
+    assert.equal(refs[0].replaceString, `${refs[0].annotation}\nagents_version="v1.2.3"\nagents_commit="${agentsCommit}"`);
+    assert.equal(updatedFromPrefixed, `${refs[0].annotation}\nagents_version="1.2.4"\nagents_commit="${'c'.repeat(40)}"`);
     const updatedInstaller = installer.replace(refs[0].replaceString, updatedFromPrefixed);
     assert.deepEqual(componentRefs(updatedInstaller).map(({ depName, currentValue, currentDigest }) => ({
         depName, currentValue, currentDigest,
@@ -150,11 +144,9 @@ test('generic annotations extract and replace tag/SHA pairs for arbitrary GitHub
         { depName: '.devcontainer/components/agents', currentValue: '1.2.4', currentDigest: 'c'.repeat(40) },
         { depName: '.devcontainer/components/tools', currentValue: '2.3.4', currentDigest: toolsCommit },
     ]);
-    const updatedWithoutPrefix = toolsComponentManager.autoReplaceStringTemplate
-        .replace('{{{newValue}}}', '2.3.5')
-        .replace('{{{newDigest}}}', 'd'.repeat(40));
-    assert.equal(refs[1].replaceString, `tools_version="2.3.4"\ntools_commit="${toolsCommit}"`);
-    assert.equal(updatedWithoutPrefix, `tools_version="2.3.5"\ntools_commit="${'d'.repeat(40)}"`);
+    const updatedWithoutPrefix = renderUpdate(refs[1], '2.3.5', 'd'.repeat(40));
+    assert.equal(refs[1].replaceString, `${refs[1].annotation}\ntools_version="2.3.4"\ntools_commit="${toolsCommit}"`);
+    assert.equal(updatedWithoutPrefix, `${refs[1].annotation}\ntools_version="2.3.5"\ntools_commit="${'d'.repeat(40)}"`);
 });
 
 test('component annotations reject prereleases, branches and invalid SHAs', () => {

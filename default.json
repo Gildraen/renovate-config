@@ -47,33 +47,17 @@
     },
     {
       "customType": "regex",
-      "description": "Bump the annotated agents component tag/SHA pair in install scripts.",
+      "description": "Bump annotated GitHub component tag/SHA pairs in install scripts.",
       "managerFilePatterns": ["/(^|/)install\\.sh$/"],
-      "matchStringsStrategy": "recursive",
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>github-tags) depName=(?<depName>\\.devcontainer/components/agents) packageName=(?<packageName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\\nagents_version=\"[^\"]+\"\\nagents_commit=\"[0-9a-f]{40}\"",
-        "agents_version=\"(?<currentValue>v?(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*))\"\\nagents_commit=\"(?<currentDigest>[0-9a-f]{40})\""
+        "# renovate: datasource=(?<datasource>github-tags) depName=(?<depName>\\.devcontainer/components/agents) packageName=(?<packageName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\\nagents_version=\"(?<currentValue>v?(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*))\"\\nagents_commit=\"(?<currentDigest>[0-9a-f]{40})\"",
+        "# renovate: datasource=(?<datasource>github-tags) depName=(?<depName>\\.devcontainer/components/tools) packageName=(?<packageName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\\ntools_version=\"(?<currentValue>v?(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*))\"\\ntools_commit=\"(?<currentDigest>[0-9a-f]{40})\""
       ],
       "depTypeTemplate": "dx-component",
       "datasourceTemplate": "{{{datasource}}}",
       "packageNameTemplate": "{{{packageName}}}",
       "versioningTemplate": "semver",
-      "autoReplaceStringTemplate": "agents_version=\"{{{newValue}}}\"\nagents_commit=\"{{{newDigest}}}\""
-    },
-    {
-      "customType": "regex",
-      "description": "Bump the annotated tools component tag/SHA pair in install scripts.",
-      "managerFilePatterns": ["/(^|/)install\\.sh$/"],
-      "matchStringsStrategy": "recursive",
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>github-tags) depName=(?<depName>\\.devcontainer/components/tools) packageName=(?<packageName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\\ntools_version=\"[^\"]+\"\\ntools_commit=\"[0-9a-f]{40}\"",
-        "tools_version=\"(?<currentValue>v?(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*))\"\\ntools_commit=\"(?<currentDigest>[0-9a-f]{40})\""
-      ],
-      "depTypeTemplate": "dx-component",
-      "datasourceTemplate": "{{{datasource}}}",
-      "packageNameTemplate": "{{{packageName}}}",
-      "versioningTemplate": "semver",
-      "autoReplaceStringTemplate": "tools_version=\"{{{newValue}}}\"\ntools_commit=\"{{{newDigest}}}\""
+          "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}} packageName={{{packageName}}}\n{{{lookup (split depName \"/\") 2}}}_version=\"{{{newValue}}}\"\n{{{lookup (split depName \"/\") 2}}}_commit=\"{{{newDigest}}}\""
     },
     {
       "customType": "regex",
