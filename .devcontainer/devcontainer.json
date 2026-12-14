@@ -2,7 +2,7 @@
   "name": "Gildraen Renovate configuration",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
-    "ghcr.io/gildraen/dx-dev-feature/developer-setup:1.7.1": {}
+    "ghcr.io/gildraen/dx-dev-feature/developer-setup:1.8.0": {}
   },
   "containerEnv": {
     "DX_AGENTS_HOME": "${containerWorkspaceFolder}/.devcontainer/components/agents"
